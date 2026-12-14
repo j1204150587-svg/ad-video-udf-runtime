@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.whl
+*.so*
+*.tar.gz
+/native.*/
+/.venv/
+/build/
+/dist/
+/artifacts/
+.pytest_cache/
+/build.log
