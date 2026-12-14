@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parent
 native = Path(sys.argv[1]).read_bytes()
 if native[:6] != b"\x7fELF\x02\x01" or native[18:20] != b"\xb7\x00":
     raise SystemExit("Expected an AArch64 ELF binary")
-stem = "ad_daft_runtime-0.2.0"
+stem = "ad_daft_runtime-0.2.1"
 info = stem + ".dist-info/"
 files = {n:(root / n).read_bytes().replace(b"\r\n", b"\n") for n in
          ("ad_daft_boot.py", "ad_daft_plan.py", "ad_codec.py", "ad_media_parallel.py")}
@@ -20,7 +20,7 @@ files["_ad_arm64/libx265.so.199"] = native
 files[info+"COPYING.x265"] = (root / "COPYING.x265").read_bytes()
 files[info+"METADATA"] = b"""Metadata-Version: 2.1
 Name: ad-daft-runtime
-Version: 0.2.0
+Version: 0.2.1
 Summary: AD video plan fusion, parallel camera indexing and x265 3.5 with AArch64 kernels from 4.3
 Requires-Python: >=3.10
 Requires-Dist: daft==0.7.2

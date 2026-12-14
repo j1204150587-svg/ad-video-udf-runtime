@@ -34,6 +34,16 @@ helper = common[common.index("static inline int8_t x265_signOf"):common.index("t
 patch("common/common.h", "typedef int16_t  coeff_t", helper + "typedef int16_t  coeff_t")
 patch(arm / "dct-prim.cpp", "BSF64(id_first, cmp_4bit)", "id_first = __builtin_ctzll(cmp_4bit)")
 patch(arm / "dct-prim.cpp", "BSR64(id_last, cmp_4bit)", "id_last = __builtin_clzll(cmp_4bit) ^ 63")
+# Some 4.3 butterflies subtract in 16 bits before widening. Keep the 3.5
+# reference functions, which subtract in 32 bits, for these transforms.
+# Changing just the 16x16 forward DCT reproduced a bitstream difference.
+for registration in (
+    "p.cu[BLOCK_8x8].dct   = dct8_neon;",
+    "p.cu[BLOCK_16x16].dct = dct16_neon;",
+    "p.cu[BLOCK_32x32].dct = dct32_neon;",
+    "p.cu[BLOCK_8x8].idct   = idct8_neon;",
+):
+    patch(arm / "dct-prim.cpp", registration, "// Keep x265 3.5: " + registration)
 patch(arm / "pixel-prim.cpp", "BSF(id, w0)", "id = __builtin_ctz(w0)")
 patch("common/CMakeLists.txt", "set(C_SRCS asm-primitives.cpp pixel.h ipfilter8.h)",
       "set(C_SRCS asm-primitives.cpp pixel-prim.cpp filter-prim.cpp dct-prim.cpp loopfilter-prim.cpp intrapred-prim.cpp arm64-utils.cpp sao-prim.cpp filter-neon-dotprod.cpp pixel-prim-neon-dotprod.cpp filter-neon-i8mm.cpp)")
